@@ -1,0 +1,44 @@
+
+services:
+
+  mongodb:
+    image: mongo:6
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+
+  livre-service:
+    build: ./livre-service
+    container_name: livre-service
+    ports:
+      - "3001:3001"
+    depends_on:
+      - mongodb
+
+  membre-service:
+    build: ./membre-service
+    container_name: membre-service
+    ports:
+      - "3002:3002"
+    depends_on:
+      - mongodb
+
+  emprunt-service:
+    build: ./emprunt-service
+    container_name: emprunt-service
+    ports:
+      - "3003:3003"
+    depends_on:
+      - mongodb
+      - livre-service
+      - membre-service
+
+  gateway:
+    build: ./gateway
+    container_name: gateway
+    ports:
+      - "3000:3000"
+    depends_on:
+      - livre-service
+      - membre-service
+      - emprunt-service
